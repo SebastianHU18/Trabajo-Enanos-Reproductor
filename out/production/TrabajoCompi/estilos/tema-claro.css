@@ -1,0 +1,516 @@
+/*
+ * Tema claro — misma estructura de selectores que tema-oscuro.css,
+ * cambiando únicamente los valores de las variables de color definidas
+ * en .root. Es la bonificación "Modo oscuro" vista desde el otro lado:
+ * un toggle entre dos paletas completas, no solo un ajuste de un color.
+ */
+
+.root {
+    -color-fondo: #FFFFFF;
+    -color-sidebar: #F0F0F0;
+    -color-tarjeta: #F5F5F5;
+    -color-tarjeta-hover: #E8E8E8;
+    -color-borde: #DDDDDD;
+    -color-texto-primario: #121212;
+    -color-texto-secundario: #5a5a5a;
+    -color-texto-terciario: #8a8a8a;
+    -color-acento: #1DB954;
+    -color-acento-hover: #17a64a;
+    -color-peligro: #d1233c;
+
+    -fx-background-color: -color-fondo;
+    -fx-font-family: "Inter";
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-texto-primario;
+}
+
+/* ===================== Sidebar ===================== */
+
+.sidebar {
+    -fx-background-color: -color-sidebar;
+    -fx-padding: 16 12 16 12;
+}
+
+.sidebar-logo {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-texto-primario;
+    -fx-padding: 0 0 20 8;
+}
+
+.sidebar-nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-texto-secundario;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-alignment: center-left;
+    -fx-padding: 10 12 10 12;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+    -fx-graphic-text-gap: 12;
+}
+
+.sidebar-nav-button:hover {
+    -fx-text-fill: -color-texto-primario;
+}
+
+.sidebar-nav-button.selected {
+    -fx-text-fill: -color-texto-primario;
+    -fx-background-color: -color-tarjeta;
+}
+
+.sidebar-separator {
+    -fx-background: -color-borde;
+}
+
+.sidebar-mode-button {
+    -fx-background-color: -color-tarjeta;
+    -fx-text-fill: -color-texto-secundario;
+    -fx-font-size: 13px;
+    -fx-alignment: center-left;
+    -fx-padding: 8 10 8 10;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}
+
+.sidebar-mode-button:hover {
+    -fx-background-color: -color-tarjeta-hover;
+    -fx-text-fill: -color-texto-primario;
+}
+
+.sidebar-mode-button.selected {
+    -fx-text-fill: -color-acento;
+}
+
+/* ===================== Contenido principal ===================== */
+
+.main-content {
+    -fx-background-color: -color-fondo;
+}
+
+.heading-large {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-texto-primario;
+}
+
+.heading-medium {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-texto-primario;
+}
+
+.text-secondary {
+    -fx-text-fill: -color-texto-secundario;
+    -fx-font-size: 12px;
+}
+
+/* ===================== Búsqueda y filtros ===================== */
+
+.search-field {
+    -fx-background-color: -color-tarjeta;
+    -fx-text-fill: -color-texto-primario;
+    -fx-prompt-text-fill: -color-texto-secundario;
+    -fx-background-radius: 20;
+    -fx-padding: 8 16 8 16;
+    -fx-font-size: 13px;
+}
+
+.search-field:focused {
+    -fx-background-color: -color-tarjeta-hover;
+}
+
+.filter-combo {
+    -fx-background-color: -color-tarjeta;
+    -fx-text-fill: -color-texto-primario;
+    -fx-background-radius: 20;
+    -fx-mark-color: -color-texto-secundario;
+}
+
+.filter-combo .list-cell {
+    -fx-text-fill: -color-texto-primario;
+    -fx-background-color: transparent;
+}
+
+.check-favoritas .box {
+    -fx-background-color: -color-tarjeta;
+    -fx-border-color: -color-texto-secundario;
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+}
+
+.check-favoritas:selected .box {
+    -fx-background-color: -color-acento;
+    -fx-border-color: -color-acento;
+}
+
+/* ===================== Lista de canciones ===================== */
+
+.song-list {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.song-list .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 10;
+}
+
+.song-list .scroll-bar:vertical .thumb {
+    -fx-background-color: -color-tarjeta-hover;
+    -fx-background-radius: 6;
+}
+
+.song-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-padding: 6 10 6 10;
+}
+
+.song-cell:filled:hover {
+    -fx-background-color: -color-tarjeta;
+}
+
+.song-cell.playing {
+    -fx-background-color: -color-tarjeta;
+}
+
+.song-title {
+    -fx-text-fill: -color-texto-primario;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.song-title.playing {
+    -fx-text-fill: -color-acento;
+}
+
+.song-artist {
+    -fx-text-fill: -color-texto-secundario;
+    -fx-font-size: 12px;
+}
+
+.song-meta {
+    -fx-text-fill: -color-texto-secundario;
+    -fx-font-size: 12px;
+}
+
+.song-cover {
+    -fx-background-color: -color-tarjeta-hover;
+    -fx-background-radius: 4;
+}
+
+.favorite-icon {
+    -fx-text-fill: -color-texto-terciario;
+    -fx-font-size: 15px;
+    -fx-cursor: hand;
+}
+
+.favorite-icon:hover {
+    -fx-text-fill: -color-texto-primario;
+}
+
+.favorite-icon.activo {
+    -fx-text-fill: -color-acento;
+}
+
+.eq-bar {
+    -fx-fill: -color-acento;
+}
+
+/* ===================== Botones ===================== */
+
+.btn-primary {
+    -fx-background-color: -color-acento;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-background-radius: 20;
+    -fx-padding: 8 22 8 22;
+    -fx-cursor: hand;
+}
+
+.btn-primary:hover {
+    -fx-background-color: -color-acento-hover;
+    -fx-scale-x: 1.03;
+    -fx-scale-y: 1.03;
+}
+
+.btn-secondary {
+    -fx-background-color: transparent;
+    -fx-border-color: -color-texto-secundario;
+    -fx-border-radius: 20;
+    -fx-text-fill: -color-texto-primario;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-padding: 7 20 7 20;
+    -fx-cursor: hand;
+}
+
+.btn-secondary:hover {
+    -fx-border-color: -color-texto-primario;
+    -fx-scale-x: 1.03;
+    -fx-scale-y: 1.03;
+}
+
+.btn-danger {
+    -fx-background-color: transparent;
+    -fx-border-color: -color-peligro;
+    -fx-border-radius: 20;
+    -fx-text-fill: -color-peligro;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-padding: 7 20 7 20;
+    -fx-cursor: hand;
+}
+
+.btn-danger:hover {
+    -fx-background-color: -color-peligro;
+    -fx-text-fill: white;
+}
+
+.btn-icon {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-texto-secundario;
+    -fx-cursor: hand;
+    -fx-font-size: 16px;
+}
+
+.btn-icon:hover {
+    -fx-text-fill: -color-texto-primario;
+}
+
+/* ===================== Barra de reproducción (inferior) ===================== */
+
+.player-bar {
+    -fx-background-color: -color-tarjeta;
+    -fx-border-color: -color-borde transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 10 16 10 16;
+}
+
+.player-song-title {
+    -fx-text-fill: -color-texto-primario;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.player-song-artist {
+    -fx-text-fill: -color-texto-secundario;
+    -fx-font-size: 11px;
+}
+
+.player-cover {
+    -fx-background-color: -color-tarjeta-hover;
+    -fx-background-radius: 4;
+}
+
+.player-control-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-texto-secundario;
+    -fx-font-size: 16px;
+    -fx-cursor: hand;
+}
+
+.player-control-button:hover {
+    -fx-text-fill: -color-texto-primario;
+}
+
+.player-control-button.active {
+    -fx-text-fill: -color-acento;
+}
+
+.play-button {
+    -fx-background-color: #121212;
+    -fx-background-radius: 100;
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-max-width: 34;
+    -fx-max-height: 34;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+}
+
+.play-button:hover {
+    -fx-scale-x: 1.06;
+    -fx-scale-y: 1.06;
+    -fx-background-color: -color-acento-hover;
+}
+
+.progress-slider .track {
+    -fx-background-color: -color-tarjeta-hover;
+    -fx-background-radius: 4;
+    -fx-pref-height: 4;
+}
+
+.progress-slider .thumb {
+    -fx-background-color: -color-texto-primario;
+    -fx-background-radius: 100;
+    -fx-pref-width: 12;
+    -fx-pref-height: 12;
+    -fx-opacity: 0;
+}
+
+.progress-slider:hover .thumb {
+    -fx-opacity: 1;
+}
+
+.time-label {
+    -fx-text-fill: -color-texto-secundario;
+    -fx-font-size: 11px;
+}
+
+.volume-slider .track {
+    -fx-background-color: -color-tarjeta-hover;
+    -fx-background-radius: 4;
+    -fx-pref-height: 4;
+}
+
+.volume-slider .thumb {
+    -fx-background-color: -color-texto-primario;
+    -fx-background-radius: 100;
+    -fx-pref-width: 10;
+    -fx-pref-height: 10;
+}
+
+/* ===================== Diálogos ===================== */
+
+.dialog-root {
+    -fx-background-color: -color-fondo;
+    -fx-padding: 24;
+}
+
+/* Controles genéricos de JavaFX (ListView, TabPane, Alert) — misma razón
+   que en tema-oscuro.css: sin esto no seguirían la paleta del tema. */
+
+.list-view {
+    -fx-background-color: -color-tarjeta;
+    -fx-control-inner-background: -color-tarjeta;
+}
+
+.list-view .list-cell {
+    -fx-background-color: -color-tarjeta;
+    -fx-text-fill: -color-texto-primario;
+    -fx-padding: 8 10 8 10;
+}
+
+.list-view .list-cell:filled:hover {
+    -fx-background-color: -color-tarjeta-hover;
+}
+
+.list-view .list-cell:filled:selected {
+    -fx-background-color: -color-acento;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* Misma razón que en tema-oscuro.css: separar el verde de "seleccionado"
+   (genérico) del verde de "reproduciendo" (.song-title.playing) para que
+   una fila que sea las dos cosas a la vez no vuelva el título invisible.
+   Va después de la regla genérica a propósito, para ganarle en cascada. */
+.song-list .list-cell:filled:selected {
+    -fx-background-color: -color-tarjeta-hover;
+    -fx-text-fill: -color-texto-primario;
+}
+
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: -color-fondo;
+}
+
+.tab-pane .tab {
+    -fx-background-color: -color-tarjeta;
+    -fx-text-base-color: -color-texto-secundario;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: -color-fondo;
+    -fx-border-color: -color-acento transparent transparent transparent;
+    -fx-border-width: 2 0 0 0;
+}
+
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: -color-texto-primario;
+}
+
+.tab-pane .tab-content-area {
+    -fx-background-color: -color-fondo;
+}
+
+.dialog-pane {
+    -fx-background-color: -color-fondo;
+}
+
+.dialog-pane .content.label {
+    -fx-text-fill: -color-texto-primario;
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: -color-tarjeta;
+}
+
+.dialog-pane .button {
+    -fx-background-color: -color-tarjeta-hover;
+    -fx-text-fill: -color-texto-primario;
+    -fx-background-radius: 16;
+}
+
+.scroll-pane, .scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Menú contextual (clic derecho en una canción) — misma razón que en
+   tema-oscuro.css: sin esto no sigue la paleta del tema activo. */
+.context-menu {
+    -fx-background-color: -color-tarjeta;
+    -fx-border-color: -color-borde;
+    -fx-border-width: 1;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+}
+
+.context-menu .menu-item {
+    -fx-background-color: transparent;
+    -fx-padding: 6 16 6 16;
+}
+
+.context-menu .menu-item .label {
+    -fx-text-fill: -color-texto-primario;
+    -fx-font-size: 13px;
+}
+
+.context-menu .menu-item:focused,
+.context-menu .menu-item:hovered {
+    -fx-background-color: -color-acento;
+}
+
+.context-menu .menu-item:focused .label,
+.context-menu .menu-item:hovered .label {
+    -fx-text-fill: #FFFFFF;
+}
+
+.dialog-field-label {
+    -fx-text-fill: -color-texto-secundario;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.text-field, .spinner {
+    -fx-background-color: -color-tarjeta;
+    -fx-text-fill: -color-texto-primario;
+    -fx-background-radius: 4;
+    -fx-padding: 6 10 6 10;
+}
+
+.text-field:focused {
+    -fx-background-color: -color-tarjeta-hover;
+}
+
+.spinner .text-field {
+    -fx-background-color: transparent;
+}
+
+/* ===================== Ecualizador animado (canción sonando) ===================== */
+
+.eq-container {
+    -fx-alignment: center;
+}

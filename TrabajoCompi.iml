@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module type="JAVA_MODULE" version="4">
+  <component name="NewModuleRootManager" inherit-compiler-output="true">
+    <exclude-output />
+    <content url="file://$MODULE_DIR$">
+      <sourceFolder url="file://$MODULE_DIR$/reproductor" isTestSource="false" />
+    </content>
+    <orderEntry type="inheritedJdk" />
+    <orderEntry type="sourceFolder" forTests="false" />
+    <!-- Interfaz gráfica en JavaFX (reemplaza a Swing). El runtime del
+         proyecto (JBR) no trae JavaFX incluido desde Java 11 en adelante,
+         así que se agregó como librería del módulo. Además de esto, la
+         Run Configuration "Lanzador (JavaFX)" ya trae configuradas las
+         VM options necesarias (module path y add modules) — si creas
+         una configuración nueva a mano, tenés que agregarlas vos mismo
+         (quedan documentadas en Documentacion_FuncionalidadesAdicionales.docx). -->
+    <orderEntry type="module-library">
+      <library name="javafx-support">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/reproductor/lib/javafx/javafx-base-21.0.2-win.jar!/" />
+          <root url="jar://$MODULE_DIR$/reproductor/lib/javafx/javafx-graphics-21.0.2-win.jar!/" />
+          <root url="jar://$MODULE_DIR$/reproductor/lib/javafx/javafx-controls-21.0.2-win.jar!/" />
+          <root url="jar://$MODULE_DIR$/reproductor/lib/javafx/javafx-media-21.0.2-win.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+  </component>
+</module>
