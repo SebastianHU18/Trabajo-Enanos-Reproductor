@@ -37,16 +37,8 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
-/**
- * Ventana principal: ensambla la biblioteca (tabla + filtros + CRUD), el
- * panel de reproducción, el menú (persistencia, historial/estadísticas,
- * modo oscuro) y los atajos de teclado. Es la única clase que conoce
- * simultáneamente Biblioteca y ReproductorMusical — todo lo demás en
- * vista/ solo conoce lo que necesita para su propia responsabilidad.
- */
 public class VentanaPrincipal extends JFrame {
 
-    /** Ruta donde se guarda/carga la biblioteca (bonificación: Persistencia). Paquete-privada: la usa Lanzador al arrancar. */
     static final String RUTA_BIBLIOTECA = "datos" + File.separator + "biblioteca.dat";
 
     private final Biblioteca biblioteca;
@@ -71,13 +63,11 @@ public class VentanaPrincipal extends JFrame {
         configurarAtajosTeclado();
         configurarCierre();
 
-        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE); // el cierre real lo maneja cerrarAplicacion()
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         setSize(1020, 640);
         setMinimumSize(new java.awt.Dimension(760, 480));
         setLocationRelativeTo(null);
     }
-
-    // ==================== construcción de la interfaz ====================
 
     private void construirInterfaz() {
         setLayout(new BorderLayout());
@@ -100,8 +90,6 @@ public class VentanaPrincipal extends JFrame {
         add(panelCentral, BorderLayout.CENTER);
         add(panelReproduccion, BorderLayout.EAST);
 
-        // Modo inicial: Orden de llegada. Se hace al final, cuando ya
-        // existen todos los componentes que actualizarVista() podría tocar.
         panelReproduccion.seleccionarModoInicial(TipoModo.ORDEN_LLEGADA);
     }
 
@@ -150,7 +138,7 @@ public class VentanaPrincipal extends JFrame {
             aplicarFiltro();
         });
         soloFavoritas.addActionListener(e -> aplicarFiltro());
-        campoBusqueda.addActionListener(e -> aplicarFiltro()); // Enter en el campo también busca
+        campoBusqueda.addActionListener(e -> aplicarFiltro());
 
         panel.add(botonBuscar);
         panel.add(botonMostrarTodas);
@@ -171,8 +159,6 @@ public class VentanaPrincipal extends JFrame {
         panel.add(botonEliminar);
         return panel;
     }
-
-    // ==================== filtros (bonificación: Filtros) ====================
 
     private void aplicarFiltro() {
         String texto = campoBusqueda.getText().trim();
@@ -196,8 +182,6 @@ public class VentanaPrincipal extends JFrame {
         }
         modeloTabla.actualizar(resultado);
     }
-
-    // ==================== CRUD ====================
 
     private void agregarCancion() {
         DialogoCancion dialogo = new DialogoCancion(this, "Agregar canción", null);
@@ -244,9 +228,6 @@ public class VentanaPrincipal extends JFrame {
         if (filaVista < 0) {
             return null;
         }
-        // convertRowIndexToModel es necesario porque la tabla tiene
-        // ordenamiento habilitado (setAutoCreateRowSorter): la fila que
-        // ve el usuario puede no coincidir con la fila real del modelo.
         int filaModelo = tabla.convertRowIndexToModel(filaVista);
         return modeloTabla.obtenerCancion(filaModelo);
     }
@@ -257,8 +238,6 @@ public class VentanaPrincipal extends JFrame {
             panelReproduccion.refrescar();
         }
     }
-
-    // ==================== persistencia (bonificación: Persistencia) ====================
 
     private void guardarBiblioteca(boolean avisar) {
         try {
@@ -277,10 +256,6 @@ public class VentanaPrincipal extends JFrame {
     private void cargarBiblioteca() {
         try {
             Biblioteca cargada = PersistenciaBiblioteca.cargar(RUTA_BIBLIOTECA);
-            // Se repuebla la MISMA instancia de Biblioteca (vaciar + volver
-            // a agregar) en vez de reemplazar la referencia, porque
-            // ReproductorMusical ya guarda una referencia a este objeto
-            // exacto desde el constructor de VentanaPrincipal.
             biblioteca.vaciar();
             for (Cancion c : cargada.listarTodas()) {
                 biblioteca.agregarCancion(c);
@@ -307,13 +282,11 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void cerrarAplicacion() {
-        guardarBiblioteca(false); // guardado automático y silencioso al cerrar
-        panelReproduccion.liberarRecursos(); // detiene el Timer y libera el Clip de audio real, si había uno sonando
+        guardarBiblioteca(false);
+        panelReproduccion.liberarRecursos();
         dispose();
         System.exit(0);
     }
-
-    // ==================== modo oscuro (bonificación: Modo oscuro) ====================
 
     private void alternarTema(boolean oscuro) {
         TemaVisual.aplicar(getContentPane(), oscuro);
@@ -324,18 +297,6 @@ public class VentanaPrincipal extends JFrame {
         getContentPane().repaint();
     }
 
-    // ==================== atajos de teclado (bonificación: Atajos de teclado) ====================
-
-    /**
-     * Se agrega AL FINAL, después de que todos los botones y acciones ya
-     * existen: un atajo no es más que otra forma de disparar una acción
-     * que ya está construida, así que necesita que esa acción exista primero.
-     *
-     * Se usa JRootPane.WHEN_IN_FOCUSED_WINDOW para que los atajos
-     * funcionen sin importar qué componente tenga el foco dentro de la
-     * ventana (a diferencia de WHEN_FOCUSED, que solo funcionaría si el
-     * foco está exactamente en un componente puntual).
-     */
     private void configurarAtajosTeclado() {
         JRootPane raiz = getRootPane();
         InputMap mapaTeclas = raiz.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);

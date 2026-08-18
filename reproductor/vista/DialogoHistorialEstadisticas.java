@@ -20,12 +20,6 @@ import javafx.stage.Stage;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Diálogo con dos pestañas: Historial de reproducción (bonificación:
- * Historial con Pila) y Estadísticas de reproducción (bonificación:
- * Estadísticas). Es una "foto" del momento en que se abre — para
- * refrescar, se cierra y se vuelve a abrir desde el sidebar.
- */
 public class DialogoHistorialEstadisticas {
 
     private final Stage escenario;

@@ -3,33 +3,6 @@ package modelo;
 import java.io.Serializable;
 import java.util.Objects;
 
-/**
- * Representa una canción dentro de la biblioteca del reproductor.
- *
- * Esta clase es COMPARTIDA por todo el equipo. Ningún integrante debe
- * modificar sus atributos, constructor o firmas de métodos por su cuenta,
- * porque las tres estructuras de datos (lista circular doble, cola simple
- * y árbol binario de búsqueda) dependen exactamente de este contrato.
- *
- * Si durante el desarrollo alguien necesita un atributo adicional,
- * se acuerda entre los tres antes de modificarla y se vuelve a repartir
- * el archivo actualizado.
- *
- * MODIFICACIÓN AL CONTRATO (bonificación "Persistencia en archivo", ver
- * documentación de funcionalidades adicionales): se agregó
- * "implements Serializable" para poder guardar la Biblioteca en disco con
- * ObjectOutputStream/ObjectInputStream de Java. Es un cambio aditivo y no
- * rompe nada: Serializable es una interfaz "marcadora" sin métodos, no se
- * tocó ningún atributo, constructor ni firma existente. Aun así, avisar
- * al equipo, porque es este mismo archivo el que todos comparten.
- *
- * SEGUNDA MODIFICACIÓN AL CONTRATO (bonificación "Reproducción real de
- * MP3/WAV"): se agregó el atributo rutaArchivo (con su getter/setter),
- * opcional y nulo por defecto — mismo patrón que rutaPortada. También es
- * un cambio aditivo: ningún atributo, constructor ni firma existente se
- * modificó. Una Cancion sin rutaArchivo simplemente sigue funcionando con
- * la barra de progreso simulada, como antes de esta bonificación.
- */
 public class Cancion implements Comparable<Cancion>, Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -40,9 +13,9 @@ public class Cancion implements Comparable<Cancion>, Serializable {
     private int duracionSegundos;
     private String genero;
     private int anioLanzamiento;
-    private int calificacion;   // 0 a 100
-    private String rutaPortada; // opcional, puede quedar en null
-    private String rutaArchivo; // opcional, puede quedar en null — audio real (MP3/WAV)
+    private int calificacion;
+    private String rutaPortada;
+    private String rutaArchivo;
 
     public Cancion(String nombre, String artista, String album, int duracionSegundos,
                    String genero, int anioLanzamiento) {
@@ -90,26 +63,17 @@ public class Cancion implements Comparable<Cancion>, Serializable {
     public String getRutaArchivo() { return rutaArchivo; }
     public void setRutaArchivo(String rutaArchivo) { this.rutaArchivo = rutaArchivo; }
 
-    /** Devuelve la duración en formato m:ss, útil para mostrar en la interfaz. */
     public String getDuracionFormateada() {
         int minutos = duracionSegundos / 60;
         int segundos = duracionSegundos % 60;
         return String.format("%d:%02d", minutos, segundos);
     }
 
-    /**
-     * Orden natural: alfabético por nombre, ignorando mayúsculas/minúsculas.
-     * Es el que usará el Árbol Binario de Búsqueda del Modo 3.
-     */
     @Override
     public int compareTo(Cancion otra) {
         return this.nombre.compareToIgnoreCase(otra.nombre);
     }
 
-    /**
-     * Dos canciones se consideran la misma si coinciden nombre y artista.
-     * Las estructuras usan este equals() para localizar y eliminar canciones.
-     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;

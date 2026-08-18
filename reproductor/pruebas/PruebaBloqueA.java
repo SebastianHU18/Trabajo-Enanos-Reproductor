@@ -13,13 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
-/**
- * Prueba del Bloque A (Fases 1+2+3 de las funcionalidades adicionales):
- * Filtros, Favoritas, Pila, Persistencia y ReproductorMusical (con
- * Historial y Estadísticas). Cada pieza se prueba primero AISLADA y
- * luego en conjunto, con casos borde, igual que se hizo con Biblioteca
- * y ModoOrdenLlegada al principio del proyecto.
- */
 public class PruebaBloqueA {
 
     public static void main(String[] args) throws IOException, ClassNotFoundException {
@@ -36,9 +29,6 @@ public class PruebaBloqueA {
         System.out.println("=========================================================");
     }
 
-    // =========================================================
-    // FILTROS
-    // =========================================================
     private static void probarFiltros() {
         System.out.println("=========================================================");
         System.out.println(" FILTROS (Biblioteca.buscarPorArtista/Genero/Album)");
@@ -56,9 +46,6 @@ public class PruebaBloqueA {
         System.out.println("[CASO BORDE] Buscar por artista inexistente 'nadie': " + biblioteca.buscarPorArtista("nadie").size() + " (esperado: 0)");
     }
 
-    // =========================================================
-    // FAVORITAS
-    // =========================================================
     private static void probarFavoritas() {
         System.out.println("\n=========================================================");
         System.out.println(" FAVORITAS (Biblioteca.marcar/desmarcar/esFavorita/listarFavoritas)");
@@ -94,9 +81,6 @@ public class PruebaBloqueA {
                 + biblioteca.esFavorita(zombie) + " (esperado: false, no debe quedar huérfana)");
     }
 
-    // =========================================================
-    // PILA (estructura aislada)
-    // =========================================================
     private static void probarPila() {
         System.out.println("\n=========================================================");
         System.out.println(" PILA<T> (estructura aislada, para el Historial)");
@@ -137,9 +121,6 @@ public class PruebaBloqueA {
         }
     }
 
-    // =========================================================
-    // PERSISTENCIA (Serializable)
-    // =========================================================
     private static void probarPersistencia() throws IOException, ClassNotFoundException {
         System.out.println("\n=========================================================");
         System.out.println(" PERSISTENCIA (PersistenciaBiblioteca, Serializable)");
@@ -148,7 +129,7 @@ public class PruebaBloqueA {
         String rutaArchivo = System.getProperty("java.io.tmpdir") + File.separator + "prueba_biblioteca_bloqueA.dat";
         File archivoPrueba = new File(rutaArchivo);
         if (archivoPrueba.exists()) {
-            archivoPrueba.delete(); // aseguramos partir de un estado limpio
+            archivoPrueba.delete();
         }
 
         System.out.println("[CASO BORDE] Cargar desde un archivo que todavía NO existe:");
@@ -185,13 +166,10 @@ public class PruebaBloqueA {
         Biblioteca recuperadaSegunda = PersistenciaBiblioteca.cargar(rutaArchivo);
         System.out.println("Tamaño tras sobrescribir y recargar: " + recuperadaSegunda.tamano() + " (esperado: 1)");
 
-        archivoPrueba.delete(); // limpieza del archivo de prueba
+        archivoPrueba.delete();
         System.out.println("\nArchivo de prueba eliminado (limpieza).");
     }
 
-    // =========================================================
-    // REPRODUCTOR MUSICAL (ReproductorMusical + Historial + Estadísticas)
-    // =========================================================
     private static void probarReproductorMusical() {
         System.out.println("\n=========================================================");
         System.out.println(" REPRODUCTOR MUSICAL (cambiarModo, Historial, Estadísticas)");
@@ -234,11 +212,6 @@ public class PruebaBloqueA {
         System.out.println("¿Puede retroceder en este modo? " + reproductor.puedeRetroceder() + " (esperado: true)");
         System.out.println("Reproducciones acumuladas hasta ahora: " + reproductor.cantidadReproducciones() + " (esperado: 2, se conservan)");
 
-        // Orden alfabético de [Clocks, Yellow, Halo] es [Clocks, Halo, Yellow].
-        // ModoAlfabetico arranca con posicionActual=0 (Clocks), y siguiente()
-        // SIEMPRE avanza al menos una posición antes de devolver (confirmado
-        // en la prueba de integración con Samuel), así que el primer
-        // siguiente() aquí da Halo (índice 1), no Clocks (índice 0).
         System.out.println("siguiente() -> " + reproductor.siguiente() + " (esperado: Halo, índice 1 del orden alfabético)");
         System.out.println("anterior()  -> " + reproductor.anterior() + " (esperado: Clocks, retrocede al índice 0)");
 

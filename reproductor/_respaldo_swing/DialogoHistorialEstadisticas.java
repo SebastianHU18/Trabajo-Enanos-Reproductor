@@ -20,16 +20,6 @@ import java.awt.Frame;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Diálogo con dos pestañas: Historial de reproducción (bonificación:
- * Historial de reproducción, usando la Pila del Bloque A) y Estadísticas
- * de reproducción (bonificación: Estadísticas de reproducción).
- *
- * Es una "foto" del momento en que se abre: no se actualiza en vivo
- * mientras está abierto (para eso, se cierra y se vuelve a abrir desde
- * el menú "Ver"). Mantenerlo así de simple evita tener que sincronizar
- * un JList/JTable en vivo con cada siguiente()/anterior() del reproductor.
- */
 public class DialogoHistorialEstadisticas extends JDialog {
 
     public DialogoHistorialEstadisticas(Frame propietario, ReproductorMusical reproductor) {
@@ -83,7 +73,7 @@ public class DialogoHistorialEstadisticas extends JDialog {
             i++;
         }
         JTable tabla = new JTable(filas, columnas);
-        tabla.setEnabled(false); // de solo lectura
+        tabla.setEnabled(false);
 
         JPanel panel = new JPanel(new BorderLayout());
         panel.add(new JScrollPane(tabla), BorderLayout.CENTER);

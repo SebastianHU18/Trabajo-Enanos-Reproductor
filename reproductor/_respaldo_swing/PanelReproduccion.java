@@ -24,33 +24,10 @@ import java.awt.Font;
 import java.awt.Image;
 import java.io.File;
 
-/**
- * Panel "reproduciendo ahora": portada, información de la canción actual,
- * barra de progreso, controles de reproducción (Anterior / Reproducir-
- * Pausar / Siguiente) y selector de modo.
- *
- * Soporta DOS modos de barra de progreso, decididos automáticamente según
- * la canción actual (bonificación: reproducción real de MP3/WAV):
- *
- * 1. AUDIO REAL: si Cancion.getRutaArchivo() apunta a un .mp3/.wav válido,
- *    se carga con ReproductorAudio (javax.sound.sampled.Clip real) y
- *    Reproducir/Pausar controlan sonido de verdad; la barra de progreso
- *    refleja la posición real del audio.
- * 2. SIMULADA: si la canción no tiene archivo de audio (o no se pudo
- *    cargar, por ejemplo si el archivo se movió de lugar), se cae en el
- *    comportamiento original: un javax.swing.Timer incrementa un contador
- *    de segundos a ritmo real hasta la duración indicada en Cancion, sin
- *    sonido — el enunciado no exige audio real, así que esta bonificación
- *    es un extra, nunca un requisito para que el resto funcione.
- *
- * El mismo Timer de 500ms se usa para refrescar la interfaz en AMBOS
- * modos; lo único que cambia es de dónde sale el número de segundos
- * transcurridos (Clip real vs. contador incrementado a mano).
- */
 public class PanelReproduccion extends JPanel {
 
     private final ReproductorMusical reproductor;
-    private final Runnable alCambiarEstado; // notifica a VentanaPrincipal (ej. refrescar historial/tabla)
+    private final Runnable alCambiarEstado;
     private final ReproductorAudio audio = new ReproductorAudio();
 
     private final JLabel portada = new JLabel();
@@ -146,16 +123,14 @@ public class PanelReproduccion extends JPanel {
         actualizarVista();
     }
 
-    /** Selecciona el modo inicial al arrancar la aplicación (llamado una sola vez desde VentanaPrincipal). */
     public void seleccionarModoInicial(TipoModo tipo) {
         selectorModo.setSelectedItem(tipo);
         cambiarModo(tipo);
     }
 
-    // Sin "private": VentanaPrincipal los invoca directamente para los atajos de teclado.
     void alternarReproduccion() {
         if (reproductor.obtenerCancionActual() == null) {
-            return; // nada que reproducir todavía (por ejemplo, cola vacía sin haber avanzado)
+            return;
         }
         if (reproduciendo) {
             detenerReproduccion();
@@ -175,7 +150,7 @@ public class PanelReproduccion extends JPanel {
 
     void anterior() {
         if (!reproductor.puedeRetroceder()) {
-            return; // botón ya debería estar deshabilitado, esto es una segunda barrera (ej. atajo de teclado)
+            return;
         }
         reproductor.anterior();
         segundosTranscurridos = 0;
@@ -203,11 +178,6 @@ public class PanelReproduccion extends JPanel {
         temporizador.stop();
     }
 
-    /**
-     * Tick del Timer (cada 500ms) mientras se está "reproduciendo": la
-     * única diferencia entre audio real y simulado es de dónde sale el
-     * número de segundos transcurridos.
-     */
     private void avanzarProgreso() {
         Cancion actual = reproductor.obtenerCancionActual();
         if (actual == null) {
@@ -221,22 +191,12 @@ public class PanelReproduccion extends JPanel {
             segundosTranscurridos++;
             if (segundosTranscurridos >= actual.getDuracionSegundos()) {
                 segundosTranscurridos = actual.getDuracionSegundos();
-                // La canción "terminó" (simulada): se detiene el avance,
-                // no se pasa automáticamente a la siguiente (decisión de
-                // alcance: evita casos borde como un salto infinito si la
-                // cola quedara vacía).
                 detenerReproduccion();
             }
         }
         actualizarBarraProgreso(actual);
     }
 
-    /**
-     * Se llama cuando ReproductorAudio avisa (vía alTerminar()) que el
-     * audio real llegó al final por sí solo. Ya llega en el hilo de
-     * eventos de Swing porque quien registró el callback (cargarAudioSiCorresponde)
-     * lo envuelve en SwingUtilities.invokeLater.
-     */
     private void manejarFinDeAudioReal() {
         Cancion actual = reproductor.obtenerCancionActual();
         if (actual != null) {
@@ -275,22 +235,12 @@ public class PanelReproduccion extends JPanel {
         cargarAudioSiCorresponde(actual);
         etiquetaFuenteAudio.setText(usandoAudioReal ? "🔊 Reproduciendo audio real" : "(barra simulada — sin audio real)");
 
-        // Si ya se estaba reproduciendo y el usuario avanzó/retrocedió de
-        // canción, la reproducción continúa sola en la nueva canción (así
-        // se comporta cualquier reproductor real), sin que el usuario
-        // tenga que volver a presionar Reproducir.
         if (reproduciendo && usandoAudioReal) {
             audio.reproducir();
         }
         actualizarBarraProgreso(actual);
     }
 
-    /**
-     * Intenta cargar el archivo de audio real de la canción actual. Si
-     * no tiene archivo asociado, si el archivo ya no existe en esa ruta,
-     * o si por cualquier razón falla la carga (formato dañado, etc.), se
-     * cae de vuelta al modo simulado sin interrumpir la experiencia.
-     */
     private void cargarAudioSiCorresponde(Cancion actual) {
         audio.liberar();
         usandoAudioReal = false;
@@ -304,8 +254,6 @@ public class PanelReproduccion extends JPanel {
             audio.alTerminar(() -> SwingUtilities.invokeLater(this::manejarFinDeAudioReal));
             usandoAudioReal = true;
         } catch (Exception ex) {
-            // No se pudo decodificar el archivo (formato no soportado,
-            // archivo corrupto, etc.): se sigue con la barra simulada.
             usandoAudioReal = false;
         }
     }
@@ -324,7 +272,7 @@ public class PanelReproduccion extends JPanel {
     }
 
     private void actualizarBarraProgreso(Cancion actual) {
-        int duracion = Math.max(actual.getDuracionSegundos(), 1); // evita división por cero si duracion=0
+        int duracion = Math.max(actual.getDuracionSegundos(), 1);
         int porcentaje = (int) ((segundosTranscurridos * 100L) / duracion);
         barraProgreso.setValue(Math.min(porcentaje, 100));
         etiquetaTiempo.setText(formatoTiempo(segundosTranscurridos) + " / " + actual.getDuracionFormateada());
@@ -334,12 +282,10 @@ public class PanelReproduccion extends JPanel {
         return String.format("%d:%02d", segundos / 60, segundos % 60);
     }
 
-    /** Refresca la vista sin cambiar de modo (por ejemplo, tras editar la canción que está sonando). */
     public void refrescar() {
         actualizarVista();
     }
 
-    /** Libera los recursos de audio (se llama al cerrar la aplicación). */
     public void liberarRecursos() {
         temporizador.stop();
         audio.liberar();

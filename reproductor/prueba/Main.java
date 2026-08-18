@@ -7,15 +7,7 @@ public class Main {
 
     public static void main(String[] args) {
 
-        // Creamos el modo de reproducción alfabético.
         ModoAlfabetico modo = new ModoAlfabetico();
-
-        /*
-         * Se crean 7 canciones en un orden NO alfabético
-         * para demostrar que el Árbol Binario de Búsqueda
-         * y su recorrido inorden son los encargados
-         * de ordenarlas.
-         */
 
         Cancion halo = new Cancion(
                 "Halo",
@@ -80,7 +72,6 @@ public class Main {
                 1994
         );
 
-        // Insertamos las canciones.
         modo.agregarCancion(halo);
         modo.agregarCancion(clocks);
         modo.agregarCancion(yellow);
@@ -89,9 +80,6 @@ public class Main {
         modo.agregarCancion(vivaLaVida);
         modo.agregarCancion(zombie);
 
-        /*
-         * PRUEBA DEL RECORRIDO INORDEN.
-         */
         System.out.println(
                 "===== CANCIONES EN ORDEN ALFABÉTICO ====="
         );
@@ -112,9 +100,6 @@ public class Main {
                         + modo.obtenerCancionActual()
         );
 
-        /*
-         * PRUEBA DE NAVEGACIÓN HACIA ADELANTE.
-         */
         System.out.println();
 
         System.out.println(
@@ -131,10 +116,6 @@ public class Main {
             modo.siguiente();
         }
 
-        /*
-         * Se prueba que el modo alfabético NO es circular.
-         * Al llegar a la última canción debe permanecer allí.
-         */
         System.out.println();
 
         System.out.println(
@@ -153,9 +134,6 @@ public class Main {
                         + modo.obtenerCancionActual()
         );
 
-        /*
-         * PRUEBA DE NAVEGACIÓN HACIA ATRÁS.
-         */
         System.out.println();
 
         System.out.println(
@@ -172,10 +150,6 @@ public class Main {
             modo.anterior();
         }
 
-        /*
-         * Al llegar a la primera canción,
-         * anterior() debe permanecer en ella.
-         */
         System.out.println();
 
         System.out.println(
@@ -194,18 +168,6 @@ public class Main {
                         + modo.obtenerCancionActual()
         );
 
-        /*
-         * PRUEBA DE ELIMINACIÓN CON DOS HIJOS.
-         *
-         * Halo fue la primera canción insertada,
-         * por lo tanto es la raíz del ABB.
-         *
-         * Debido a los elementos insertados después,
-         * tiene subárbol izquierdo y derecho.
-         *
-         * Su eliminación demuestra el caso más
-         * importante del algoritmo de eliminación.
-         */
         System.out.println();
 
         System.out.println(
@@ -220,10 +182,6 @@ public class Main {
                         + eliminada
         );
 
-        /*
-         * Verificamos que el árbol continúa correctamente
-         * ordenado después de la eliminación.
-         */
         System.out.println();
 
         System.out.println(

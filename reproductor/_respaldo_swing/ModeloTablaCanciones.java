@@ -7,16 +7,6 @@ import javax.swing.table.AbstractTableModel;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Modelo de tabla que muestra una lista de canciones (toda la Biblioteca,
- * o el resultado de un filtro/búsqueda), con una columna de favorita
- * editable directamente como checkbox.
- *
- * La columna de favorita NO es un campo de Cancion (a propósito: así se
- * evitó modificar el contrato compartido solo por esto). Se calcula al
- * vuelo consultando Biblioteca.esFavorita(), y al hacer clic en el
- * checkbox se llama a marcarFavorita()/desmarcarFavorita().
- */
 public class ModeloTablaCanciones extends AbstractTableModel {
 
     private static final String[] COLUMNAS = {
@@ -31,7 +21,6 @@ public class ModeloTablaCanciones extends AbstractTableModel {
         this.canciones = new ArrayList<>(biblioteca.listarTodas());
     }
 
-    /** Reemplaza las filas mostradas (por ejemplo, tras aplicar un filtro) y refresca la tabla. */
     public void actualizar(List<Cancion> nuevaLista) {
         this.canciones = new ArrayList<>(nuevaLista);
         fireTableDataChanged();
@@ -58,14 +47,12 @@ public class ModeloTablaCanciones extends AbstractTableModel {
 
     @Override
     public Class<?> getColumnClass(int columna) {
-        // Boolean.class hace que Swing pinte la columna 0 como checkbox
-        // automáticamente, sin necesidad de un renderer/editor a mano.
         return columna == 0 ? Boolean.class : String.class;
     }
 
     @Override
     public boolean isCellEditable(int fila, int columna) {
-        return columna == 0; // solo la estrella de favorita se edita directo en la tabla
+        return columna == 0;
     }
 
     @Override

@@ -26,29 +26,6 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/**
- * Fila de canción estilo Spotify, usada como celda personalizada de la
- * ListView de la biblioteca: portada en miniatura, nombre + artista,
- * duración, corazón de favorita (bonificación: Lista de favoritas) y un
- * mini ecualizador animado cuando es la canción que está sonando en ese
- * momento — un detalle interactivo pequeño pero muy reconocible de
- * cualquier reproductor real.
- *
- * Decisión de diseño importante sobre el doble clic ("reproducción
- * directa"): un DOBLE clic en una fila SÍ reproduce esa canción de
- * inmediato (como en Spotify real), pero sin tocar el estado interno del
- * modo activo — no llama a reproductor.siguiente()/anterior(), así que no
- * saca nada de la cola FIFO, no mueve el cursor de la lista circular, ni
- * el índice del árbol. Es una vista previa que convive con la navegación
- * real: en cuanto se presiona Siguiente/Anterior en la barra inferior, se
- * retoma la navegación genuina del modo activo (ver BarraReproduccion).
- * Esto evita el problema real que sí existiría con un solo "saltar a
- * cualquier posición" dentro de la estructura del modo (una cola FIFO no
- * debería permitir saltar al medio, por ejemplo) sin renunciar a la
- * comodidad de poder escuchar cualquier canción con un doble clic. Un
- * clic SENCILLO en la fila solo la selecciona (para Editar/Eliminar), y
- * el corazón marca/desmarca favorita.
- */
 public class CeldaCancion extends ListCell<Cancion> {
 
     private final Biblioteca biblioteca;
@@ -129,7 +106,6 @@ public class CeldaCancion extends ListCell<Cancion> {
             }
         });
 
-        // Doble clic = reproducción directa (ver explicación de la clase).
         setOnMouseClicked(evento -> {
             if (evento.getClickCount() == 2 && getItem() != null && alReproducirDirecto != null) {
                 alReproducirDirecto.accept(getItem());
@@ -170,7 +146,7 @@ public class CeldaCancion extends ListCell<Cancion> {
             if (estaSonando.getAsBoolean()) {
                 iniciarEcualizador();
             } else {
-                detenerEcualizador(); // es la actual pero está en pausa: barras quietas, sin animar
+                detenerEcualizador();
             }
         } else {
             contenedorEcualizador.setVisible(false);

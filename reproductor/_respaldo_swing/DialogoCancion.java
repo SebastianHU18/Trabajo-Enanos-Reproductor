@@ -28,17 +28,6 @@ import java.awt.Image;
 import java.awt.Insets;
 import java.io.File;
 
-/**
- * Formulario modal para agregar o editar una canción, incluidas las
- * bonificaciones de "portada de álbum" y "reproducción real de MP3/WAV"
- * (esta última: al elegir un archivo de audio, se intenta leer su
- * duración real automáticamente).
- *
- * Se usa el mismo diálogo para ambos casos: si se le pasa una Cancion
- * existente, sus campos vienen pre-cargados (Editar); si se le pasa
- * null, es un formulario en blanco (Agregar). El llamador decide qué
- * hacer con el resultado (Biblioteca.agregarCancion() o editarCancion()).
- */
 public class DialogoCancion extends JDialog {
 
     private final JTextField campoNombre = new JTextField(20);
@@ -131,12 +120,6 @@ public class DialogoCancion extends JDialog {
         panel.add(campo, gbc);
     }
 
-    /**
-     * Abre un JFileChooser filtrado a imágenes. No copia el archivo a
-     * ningún lado: se guarda directamente la ruta absoluta seleccionada
-     * en Cancion.rutaPortada (campo que ya existía en el contrato
-     * compartido, pensado justamente para esto).
-     */
     private void elegirPortada() {
         JFileChooser selector = new JFileChooser();
         selector.setFileFilter(new FileNameExtensionFilter(
@@ -157,9 +140,6 @@ public class DialogoCancion extends JDialog {
         }
         ImageIcon icono = new ImageIcon(ruta);
         if (icono.getIconWidth() <= 0) {
-            // Archivo no encontrado o no es una imagen válida: se ignora
-            // en silencio y se deja el placeholder, en vez de reventar
-            // con una excepción por un dato externo al programa.
             previewPortada.setIcon(null);
             return;
         }
@@ -167,13 +147,6 @@ public class DialogoCancion extends JDialog {
         previewPortada.setIcon(new ImageIcon(escalada));
     }
 
-    /**
-     * Abre un JFileChooser filtrado a archivos de audio (MP3/WAV). No
-     * copia el archivo: guarda la ruta absoluta en Cancion.rutaArchivo.
-     * Después intenta leer la duración real del archivo para
-     * autocompletar minutos/segundos — el usuario igual puede
-     * sobreescribirla a mano si quiere.
-     */
     private void elegirAudio() {
         JFileChooser selector = new JFileChooser();
         selector.setFileFilter(new FileNameExtensionFilter("Audio (mp3, wav)", "mp3", "wav"));
@@ -191,18 +164,6 @@ public class DialogoCancion extends JDialog {
         etiquetaAudio.setText("(sin audio real — se usará barra simulada)");
     }
 
-    /**
-     * Lee la duración real del archivo de audio con
-     * AudioSystem.getAudioFileFormat() (funciona para MP3 gracias a
-     * mp3spi, y para WAV de forma nativa) y autocompleta los campos de
-     * minutos/segundos del formulario.
-     *
-     * Si el archivo está dañado, tiene un formato no soportado, o por
-     * cualquier razón no se puede leer su duración, se captura la
-     * excepción y simplemente se deja que el usuario escriba la
-     * duración a mano — no tiene sentido bloquear el formulario por un
-     * dato que es, en el fondo, una comodidad automática.
-     */
     private void intentarDetectarDuracion(File archivo) {
         try {
             AudioFileFormat formato = AudioSystem.getAudioFileFormat(archivo);
@@ -215,8 +176,6 @@ public class DialogoCancion extends JDialog {
                 campoSegundos.setValue(segundosTotales % 60);
             }
         } catch (Exception ex) {
-            // Duración no detectable automáticamente: se deja la que ya
-            // esté escrita en el formulario, sin interrumpir nada.
         }
     }
 
@@ -253,7 +212,6 @@ public class DialogoCancion extends JDialog {
         return confirmado;
     }
 
-    /** Construye una Cancion nueva con los datos capturados en el formulario. */
     public Cancion construirCancion() {
         int duracionTotal = ((Integer) campoMinutos.getValue()) * 60 + (Integer) campoSegundos.getValue();
         Cancion c = new Cancion(

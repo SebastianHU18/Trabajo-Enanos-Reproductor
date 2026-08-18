@@ -23,29 +23,6 @@ import javafx.util.Duration;
 
 import java.io.File;
 
-/**
- * Barra de reproducción inferior, estilo Spotify: portada + info de la
- * canción actual a la izquierda, controles de reproducción y barra de
- * progreso al centro, volumen a la derecha.
- *
- * Combina DOS bonificaciones en una sola barra de progreso: si la canción
- * actual tiene un archivo de audio real (MP3/WAV) válido, la posición sale
- * de ReproductorAudio (audio real de verdad, con Reproducir/Pausar
- * controlando sonido); si no, se simula con un contador de segundos a
- * ritmo real, exactamente como en la primera versión — nunca se rompe
- * nada por no tener un archivo de audio asociado.
- *
- * El slider de progreso es ARRASTRABLE (elemento interactivo extra): al
- * soltar el clic en cualquier punto, salta ahí mismo en la canción.
- *
- * También soporta REPRODUCCIÓN DIRECTA (doble clic en una fila de la
- * biblioteca): reproduce esa canción puntual sin pasar por
- * reproductor.siguiente()/anterior(), es decir, sin tocar el estado real
- * de la cola/lista circular/árbol del modo activo. Es una vista previa
- * que convive con la navegación real: en cuanto se presiona Siguiente o
- * Anterior, se abandona la reproducción directa y se vuelve a mostrar la
- * navegación genuina del modo, exactamente donde se había quedado.
- */
 public class BarraReproduccion extends HBox {
 
     private final Biblioteca biblioteca;
@@ -73,9 +50,6 @@ public class BarraReproduccion extends HBox {
     private boolean usandoAudioReal = false;
     private boolean arrastrandoSlider = false;
 
-    // Canción puesta a sonar por doble clic (reproducción directa), al
-    // margen del modo activo. null cuando no hay ninguna reproducción
-    // directa en curso y lo que se muestra es la navegación real del modo.
     private Cancion cancionDirecta;
 
     public BarraReproduccion(Biblioteca biblioteca, ReproductorMusical reproductor, Runnable alCambiarEstado) {
@@ -95,7 +69,6 @@ public class BarraReproduccion extends HBox {
         setPrefHeight(90);
         setMinHeight(90);
 
-        // -------- izquierda: portada + info + favorita --------
         contenedorPortada.getStyleClass().add("player-cover");
         contenedorPortada.setPrefSize(56, 56);
         contenedorPortada.setMinSize(56, 56);
@@ -118,7 +91,6 @@ public class BarraReproduccion extends HBox {
         seccionIzquierda.setPrefWidth(280);
         seccionIzquierda.setMinWidth(220);
 
-        // -------- centro: controles + progreso --------
         botonAnterior.getStyleClass().add("player-control-button");
         botonSiguiente.getStyleClass().add("player-control-button");
         botonReproducirPausar.getStyleClass().add("play-button");
@@ -154,7 +126,6 @@ public class BarraReproduccion extends HBox {
         centro.setPrefWidth(480);
         HBox.setHgrow(centro, Priority.ALWAYS);
 
-        // -------- derecha: fuente + volumen --------
         etiquetaFuente.getStyleClass().add("text-secondary");
         sliderVolumen.getStyleClass().add("volume-slider");
         sliderVolumen.setPrefWidth(90);
@@ -171,8 +142,6 @@ public class BarraReproduccion extends HBox {
         getChildren().addAll(seccionIzquierda, centro, seccionDerecha);
     }
 
-    // ==================== selección de modo y navegación ====================
-
     public void seleccionarModoInicial(TipoModo tipo) {
         cambiarModo(tipo);
     }
@@ -185,7 +154,6 @@ public class BarraReproduccion extends HBox {
         actualizarVista();
     }
 
-    // Sin "private": VentanaPrincipal las usa directamente para los atajos de teclado.
     void alternarReproduccion() {
         if (cancionMostrada() == null) {
             return;
@@ -198,7 +166,7 @@ public class BarraReproduccion extends HBox {
     }
 
     void siguiente() {
-        cancionDirecta = null; // Siguiente siempre retoma la navegación real del modo
+        cancionDirecta = null;
         reproductor.siguiente();
         segundosTranscurridos = 0;
         actualizarVista();
@@ -209,28 +177,13 @@ public class BarraReproduccion extends HBox {
         if (!reproductor.puedeRetroceder()) {
             return;
         }
-        cancionDirecta = null; // Anterior siempre retoma la navegación real del modo
+        cancionDirecta = null;
         reproductor.anterior();
         segundosTranscurridos = 0;
         actualizarVista();
         notificarCambio();
     }
 
-    /**
-     * Reproduce una canción directamente, sin pasar por el modo activo
-     * (elemento interactivo: doble clic en cualquier fila de la
-     * biblioteca la reproduce de inmediato, como una vista previa).
-     *
-     * A propósito NO llama a reproductor.siguiente()/anterior(): esos
-     * métodos "avanzan" de verdad la cola FIFO, la lista circular o el
-     * índice del árbol, y el objetivo aquí es justamente reproducir
-     * CUALQUIER canción sin alterar la posición real de la estructura del
-     * modo activo — así nunca se saca nada de la cola, ni se mueve el
-     * cursor de la lista circular, ni el índice del árbol, solo por hacer
-     * doble clic. Por eso tampoco se registra en el historial ni en las
-     * estadísticas (esos solo se alimentan de siguiente()/anterior()
-     * dentro de ReproductorMusical, que sí representan navegación real).
-     */
     public void reproducirDirectamente(Cancion cancion) {
         if (cancion == null) {
             return;
@@ -239,38 +192,19 @@ public class BarraReproduccion extends HBox {
         segundosTranscurridos = 0;
         actualizarVista();
         if (!reproduciendo) {
-            iniciarReproduccion(); // ya notifica el cambio por su cuenta
+            iniciarReproduccion();
         } else {
-            // Si ya se estaba reproduciendo otra canción, iniciarReproduccion()
-            // no se llama (no hay que reiniciar el Timer, que ya está
-            // corriendo) — pero igual hay que avisar que la canción "ahora
-            // sonando" cambió, o la lista se queda mostrando el indicador
-            // verde y el ecualizador sobre la canción vieja.
             notificarCambio();
         }
     }
 
-    /** La canción que se debe mostrar/reproducir ahora mismo: la de reproducción directa si hay una, si no, la del modo activo. */
     private Cancion cancionMostrada() {
         return cancionDirecta != null ? cancionDirecta : reproductor.obtenerCancionActual();
     }
 
-    /**
-     * Versión pública de cancionMostrada(), para que otras partes de la
-     * interfaz (la lista de canciones, para saber cuál fila resaltar como
-     * "sonando") sepan cuál es la canción REALMENTE mostrada — incluyendo
-     * una reproducción directa en curso, que reproductor.obtenerCancionActual()
-     * por sí solo no reflejaría (a propósito: la reproducción directa no
-     * toca el estado interno del modo activo, ver reproducirDirectamente()).
-     * Sin este método, la fila resaltada como "sonando" en la lista se
-     * quedaba mostrando la canción del modo activo en vez de la que
-     * realmente se acaba de reproducir con doble clic.
-     */
     public Cancion obtenerCancionMostrada() {
         return cancionMostrada();
     }
-
-    // ==================== reproducción ====================
 
     private void iniciarReproduccion() {
         reproduciendo = true;
@@ -313,7 +247,6 @@ public class BarraReproduccion extends HBox {
         }
     }
 
-    /** Se dispara (en el hilo de JavaFX, sin necesitar Platform.runLater) cuando el audio real termina solo. */
     private void manejarFinDeAudioReal() {
         Cancion actual = cancionMostrada();
         if (actual != null) {
@@ -323,7 +256,6 @@ public class BarraReproduccion extends HBox {
         actualizarBarraProgreso();
     }
 
-    /** Salta a una posición específica (arrastrar el slider de progreso). */
     private void saltarAPosicion(double segundos) {
         segundosTranscurridos = (int) segundos;
         if (usandoAudioReal) {
@@ -365,23 +297,12 @@ public class BarraReproduccion extends HBox {
         cargarAudioSiCorresponde(actual);
         etiquetaFuente.setText(usandoAudioReal ? "🔊 Real" : "Simulado");
 
-        // Si ya se estaba reproduciendo, la nueva canción continúa sola
-        // (igual que cualquier reproductor real), sin que el usuario
-        // tenga que volver a presionar Reproducir.
         if (reproduciendo && usandoAudioReal) {
             audio.reproducir();
         }
         actualizarBarraProgreso();
     }
 
-    /**
-     * Intenta cargar el archivo de audio real de la canción actual. Si no
-     * tiene archivo asociado, o no existe en esa ruta, se queda en modo
-     * simulado. Si existe pero falla al decodificarlo (formato dañado,
-     * etc.), ReproductorAudio avisa de forma asíncrona por alFallar() y
-     * se cae a modo simulado en ese momento — nunca se interrumpe la
-     * experiencia del usuario por un archivo de audio problemático.
-     */
     private void cargarAudioSiCorresponde(Cancion actual) {
         audio.liberar();
         usandoAudioReal = false;
@@ -454,17 +375,14 @@ public class BarraReproduccion extends HBox {
         }
     }
 
-    /** ¿Hay algo sonando (real o simulado) en este momento? Lo consulta CeldaCancion para el ecualizador animado. */
     public boolean estaReproduciendoAhora() {
         return reproduciendo;
     }
 
-    /** Refresca la vista sin cambiar de modo (por ejemplo, tras editar la canción que está sonando). */
     public void refrescar() {
         actualizarVista();
     }
 
-    /** Libera los recursos de audio real. Se llama al cerrar la aplicación. */
     public void liberarRecursos() {
         temporizador.stop();
         audio.liberar();

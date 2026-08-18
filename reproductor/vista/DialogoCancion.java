@@ -28,14 +28,6 @@ import javafx.stage.Stage;
 
 import java.io.File;
 
-/**
- * Formulario modal para agregar o editar una canción: portada
- * (bonificación: Portadas de álbum) y archivo de audio real con
- * detección automática de duración (bonificación: Reproducción real de
- * MP3/WAV). Mismo formulario para ambos casos — si se le pasa una
- * Cancion existente, sus campos vienen pre-cargados (Editar); si se le
- * pasa null, es un formulario en blanco (Agregar).
- */
 public class DialogoCancion {
 
     private final Stage escenario;
@@ -74,8 +66,6 @@ public class DialogoCancion {
 
         VBox raiz = construirFormulario();
         Scene escena = new Scene(raiz);
-        // Copia el tema (claro/oscuro) que esté activo en la ventana
-        // principal en este momento, para que el diálogo no desentone.
         escena.getStylesheets().addAll(propietario.getScene().getStylesheets());
         escenario.setScene(escena);
 
@@ -89,13 +79,6 @@ public class DialogoCancion {
         grilla.setHgap(14);
         grilla.setVgap(12);
 
-        // Sin esto, GridPane calcula el ancho de cada columna a partir del
-        // contenido y puede terminar aplastando la columna de etiquetas
-        // (y hasta botones de la columna de la derecha) hasta mostrar
-        // solo "..." si el diálogo completo no alcanza a caber en el
-        // ancho fijado — exactamente el bug que se vio en pantalla. Fijar
-        // la columna de etiquetas con un ancho mínimo que NO puede
-        // reducirse (hgrow NEVER) resuelve esto de raíz.
         ColumnConstraints columnaEtiquetas = new ColumnConstraints();
         columnaEtiquetas.setMinWidth(110);
         columnaEtiquetas.setPrefWidth(110);
@@ -118,12 +101,6 @@ public class DialogoCancion {
         agregarFila(grilla, fila++, "Género", campoGenero);
         agregarFila(grilla, fila++, "Año", campoAnio);
 
-        // La duración tiene DOS presentaciones que se turnan según si hay
-        // o no un archivo de audio real asociado (ver bloquearDuracion()):
-        // spinners editables cuando NO hay audio (es la única forma de
-        // definirla), o una etiqueta de solo lectura cuando SÍ hay audio
-        // — ahí ni siquiera se ve un campo editable, para dejar claro que
-        // ese valor no se puede tocar a mano, solo lo define el archivo.
         filaDuracionEditable.setAlignment(Pos.CENTER_LEFT);
 
         etiquetaDuracionFija.getStyleClass().add("song-meta");
@@ -146,9 +123,6 @@ public class DialogoCancion {
         filaPortada.setAlignment(Pos.CENTER_LEFT);
         agregarFila(grilla, fila++, "Portada", filaPortada);
 
-        // Texto acortado ("Elegir audio..." en vez de "Elegir audio
-        // (MP3/WAV)...") para que la fila completa (2 botones + nombre de
-        // archivo) quepa cómoda dentro de la columna de campos.
         Button botonAudio = new Button("Elegir audio...");
         botonAudio.getStyleClass().add("btn-secondary");
         botonAudio.setMinWidth(Region.USE_PREF_SIZE);
@@ -182,8 +156,6 @@ public class DialogoCancion {
     private void agregarFila(GridPane grilla, int fila, String etiqueta, javafx.scene.Node campo) {
         Label label = new Label(etiqueta);
         label.getStyleClass().add("dialog-field-label");
-        // Refuerzo además de las ColumnConstraints: evita que ESTA etiqueta
-        // en particular pueda encogerse por debajo de su texto completo.
         label.setMinWidth(Region.USE_PREF_SIZE);
         grilla.add(label, 0, fila);
         grilla.add(campo, 1, fila);
@@ -228,18 +200,12 @@ public class DialogoCancion {
             bloquearDuracion(true);
             intentarDetectarDuracion(archivo);
 
-            // Autocompleta el Nombre con el nombre del archivo (sin la
-            // extensión) SOLO si el campo todavía está vacío — así no se
-            // pisa un nombre que el usuario ya haya escrito a mano. Sigue
-            // siendo un campo de texto normal: se puede editar después si
-            // el nombre del archivo no es el que se quiere usar.
             if (campoNombre.getText().trim().isEmpty()) {
                 campoNombre.setText(quitarExtension(archivo.getName()));
             }
         }
     }
 
-    /** "Entre Amigos.mp3" -> "Entre Amigos" */
     private String quitarExtension(String nombreArchivo) {
         int posicionPunto = nombreArchivo.lastIndexOf('.');
         return posicionPunto > 0 ? nombreArchivo.substring(0, posicionPunto) : nombreArchivo;
@@ -251,16 +217,6 @@ public class DialogoCancion {
         bloquearDuracion(false);
     }
 
-    /**
-     * Alterna entre las dos presentaciones de la duración. Cuando hay un
-     * archivo de audio real asociado, la duración pasa a ser un dato
-     * DERIVADO del archivo — no solo se deshabilitan los spinners, se
-     * OCULTAN por completo y se reemplazan por una etiqueta de solo
-     * lectura, para que quede claro a simple vista que ese valor no se
-     * puede editar (no solo que "está gris"). Si se quita el audio, se
-     * vuelve a mostrar el spinner editable, porque en ese caso es la
-     * única forma de definir la duración.
-     */
     private void bloquearDuracion(boolean bloquear) {
         filaDuracionEditable.setVisible(!bloquear);
         filaDuracionEditable.setManaged(!bloquear);
@@ -268,15 +224,6 @@ public class DialogoCancion {
         filaDuracionFija.setManaged(bloquear);
     }
 
-    /**
-     * Crea un MediaPlayer TEMPORAL solo para leer la duración real del
-     * archivo (metadata), y lo libera apenas la obtiene. Es asíncrono
-     * (setOnReady), así que los campos de minutos/segundos se
-     * autocompletan un instante después de elegir el archivo. Como ya
-     * quedaron deshabilitados por bloquearDuracion(true), el usuario no
-     * puede sobreescribir el valor mientras haya un archivo de audio
-     * asociado — se recalcula solo, directo del archivo.
-     */
     private void intentarDetectarDuracion(File archivo) {
         try {
             Media media = new Media(archivo.toURI().toString());
@@ -295,14 +242,9 @@ public class DialogoCancion {
             });
             temporal.setOnError(() -> {
                 temporal.dispose();
-                // No se pudo leer la duración real (archivo dañado, etc.):
-                // se libera el bloqueo para que el usuario pueda escribirla
-                // a mano, ya que no hay de dónde derivarla automáticamente.
                 bloquearDuracion(false);
             });
         } catch (Exception ex) {
-            // No se pudo ni siquiera intentar: mismo criterio, se deja
-            // editable a mano en vez de bloquear un campo sin forma de llenarlo solo.
             bloquearDuracion(false);
         }
     }
@@ -330,10 +272,6 @@ public class DialogoCancion {
             etiquetaAudio.setText(nombreArchivo);
             etiquetaAudio.setTooltip(new Tooltip(nombreArchivo));
             if (archivoAudio.exists()) {
-                // Se re-detecta la duración real del archivo en vez de
-                // confiar en el valor que ya traía guardado la Cancion:
-                // así siempre queda exacta, incluso si el dato guardado
-                // hubiera quedado desactualizado por algún motivo.
                 bloquearDuracion(true);
                 intentarDetectarDuracion(archivoAudio);
             }
@@ -354,14 +292,6 @@ public class DialogoCancion {
         escenario.close();
     }
 
-    /**
-     * Usa el equals() de Cancion (nombre + artista, sin distinguir
-     * mayúsculas — definido en el contrato compartido) para detectar si
-     * ya existe una canción "igual" en la biblioteca. Al Editar, se
-     * excluye la propia canción que se está editando de la comparación
-     * — si no, cualquier edición que no cambiara nombre/artista se
-     * marcaría a sí misma como un falso duplicado.
-     */
     private boolean existeOtraCancionConMismoNombreYArtista() {
         Cancion candidata = construirCancion();
         for (Cancion c : biblioteca.listarTodas()) {
@@ -387,7 +317,6 @@ public class DialogoCancion {
         return confirmado;
     }
 
-    /** Construye una Cancion nueva con los datos capturados en el formulario. */
     public Cancion construirCancion() {
         int duracionTotal = campoMinutos.getValue() * 60 + campoSegundos.getValue();
         Cancion c = new Cancion(

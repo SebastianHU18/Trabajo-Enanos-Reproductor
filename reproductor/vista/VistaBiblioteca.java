@@ -25,13 +25,6 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/**
- * Vista principal de la biblioteca: búsqueda EN VIVO (bonificación:
- * Filtros, mejorada respecto a la versión Swing que necesitaba un botón
- * "Buscar" — acá filtra mientras se escribe), filtro "solo favoritas"
- * (bonificación: Lista de favoritas) y la lista de canciones en sí,
- * usando CeldaCancion como celda personalizada.
- */
 public class VistaBiblioteca extends BorderPane {
 
     private final Biblioteca biblioteca;
@@ -52,9 +45,6 @@ public class VistaBiblioteca extends BorderPane {
     private Runnable alAgregar = () -> {};
     private Consumer<Cancion> alReproducirDirecto = c -> {};
     private BooleanSupplier estaSonando = () -> false;
-    // Por defecto cae en la canción del modo activo; VentanaPrincipal lo
-    // reemplaza por BarraReproduccion::obtenerCancionMostrada, que además
-    // tiene en cuenta la reproducción directa (doble clic) en curso.
     private Supplier<Cancion> cancionMostrada;
 
     public VistaBiblioteca(Biblioteca biblioteca, ReproductorMusical reproductor) {
@@ -82,7 +72,6 @@ public class VistaBiblioteca extends BorderPane {
         campoBusqueda.getStyleClass().add("search-field");
         campoBusqueda.setPromptText("Buscar en tu biblioteca...");
         campoBusqueda.setPrefWidth(280);
-        // Búsqueda en vivo: se refiltra en cada tecla, sin necesitar un botón.
         campoBusqueda.textProperty().addListener((obs, viejo, nuevo) -> refiltrar());
 
         soloFavoritas.getStyleClass().add("check-favoritas");
@@ -123,14 +112,6 @@ public class VistaBiblioteca extends BorderPane {
         return estaSonando.getAsBoolean();
     }
 
-    /**
-     * Recalcula qué canciones se muestran, a partir del texto de
-     * búsqueda, el campo seleccionado y el checkbox de favoritas. Se
-     * llama tanto por cambios de filtro como después de cualquier
-     * operación CRUD (agregar/editar/eliminar) o de marcar/desmarcar una
-     * favorita, para que la lista quede siempre consistente con
-     * Biblioteca.
-     */
     public void refiltrar() {
         String texto = campoBusqueda.getText() == null ? "" : campoBusqueda.getText().trim();
         List<Cancion> resultado;
@@ -158,12 +139,10 @@ public class VistaBiblioteca extends BorderPane {
         contador.setText(resultado.size() + (resultado.size() == 1 ? " canción" : " canciones"));
     }
 
-    /** Refresca solo la apariencia de las celdas visibles (para el indicador de "sonando ahora"), sin recalcular el filtro. */
     public void refrescarVisual() {
         listaCanciones.refresh();
     }
 
-    /** Activa/desactiva el filtro de favoritas desde fuera (usado por el botón "Favoritas" del sidebar). */
     public void mostrarSoloFavoritas(boolean activar) {
         soloFavoritas.setSelected(activar);
         refiltrar();
@@ -197,7 +176,6 @@ public class VistaBiblioteca extends BorderPane {
         this.estaSonando = estaSonando;
     }
 
-    /** Reemplaza cómo se determina "cuál es la canción mostrada/sonando ahora" (ver BarraReproduccion.obtenerCancionMostrada). */
     public void establecerConsultaCancionMostrada(Supplier<Cancion> cancionMostrada) {
         this.cancionMostrada = cancionMostrada;
     }

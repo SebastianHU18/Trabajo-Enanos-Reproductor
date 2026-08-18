@@ -5,22 +5,11 @@ import modelo.Cancion;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Clase de prueba manual para ModoAleatorio, SIN interfaz gráfica todavía.
- * Demuestra por consola:
- *   0. Que cargarCancionesAleatoriamente() efectivamente cambia el orden
- *      respecto al directorio original.
- *   1. Una vuelta completa hacia adelante (regresa a la primera canción
- *      DE LA LISTA, no del directorio original).
- *   2. Una vuelta completa hacia atrás (regresa a la última canción).
- *   3. Que eliminar la canción actual no rompe la navegación posterior.
- */
 public class PruebaModoAleatorio {
 
     public static void main(String[] args) {
         ModoAleatorio modo = new ModoAleatorio();
 
-        // --- Directorio de canciones de ejemplo (orden original, fijo) ---
         List<Cancion> directorio = new ArrayList<>();
         directorio.add(new Cancion("Bohemian Rhapsody", "Queen", "A Night at the Opera", 355, "Rock", 1975));
         directorio.add(new Cancion("Hotel California", "Eagles", "Hotel California", 391, "Rock", 1976));
@@ -31,7 +20,6 @@ public class PruebaModoAleatorio {
         System.out.println("=== Directorio ORIGINAL (orden de entrada) ===");
         directorio.forEach(System.out::println);
 
-        // --- Carga aleatoria: esto es lo que cumple el requisito del enunciado ---
         modo.cargarCancionesAleatoriamente(directorio);
 
         System.out.println("\n=== Orden dentro de la lista circular (YA MEZCLADO) ===");
@@ -40,18 +28,14 @@ public class PruebaModoAleatorio {
 
         System.out.println("\nCanción actual: " + modo.obtenerCancionActual());
 
-        // --- 1. Vuelta completa hacia adelante ---
         System.out.println("\n=== Vuelta completa hacia ADELANTE ===");
         Cancion primeraCancion = modo.obtenerCancionActual();
         for (int i = 0; i < modo.cantidadCanciones(); i++) {
             System.out.println("siguiente() -> " + modo.siguiente());
         }
-        // Como dimos exactamente "cantidadCanciones" pasos desde la primera,
-        // debemos haber vuelto exactamente a ella (la lista es circular).
         System.out.println("¿Volvimos a la primera? " +
                 modo.obtenerCancionActual().equals(primeraCancion));
 
-        // --- 2. Vuelta completa hacia atrás desde la primera ---
         System.out.println("\n=== Vuelta completa hacia ATRÁS ===");
         for (int i = 0; i < modo.cantidadCanciones(); i++) {
             System.out.println("anterior() -> " + modo.anterior());
@@ -59,7 +43,6 @@ public class PruebaModoAleatorio {
         System.out.println("¿Volvimos a la primera otra vez? " +
                 modo.obtenerCancionActual().equals(primeraCancion));
 
-        // --- 3. Eliminar la canción actual y verificar que la navegación sigue viva ---
         System.out.println("\n=== Eliminar la canción actual ===");
         System.out.println("Canción actual antes de eliminar: " + modo.obtenerCancionActual());
         modo.eliminarCancion(modo.obtenerCancionActual());
@@ -71,7 +54,6 @@ public class PruebaModoAleatorio {
         System.out.println("siguiente() -> " + modo.siguiente());
         System.out.println("anterior()  -> " + modo.anterior());
 
-        // --- Caso extra: reducir hasta dejar una sola canción ---
         System.out.println("\n=== Caso límite: una sola canción ===");
         while (modo.cantidadCanciones() > 1) {
             modo.eliminarCancion(modo.obtenerCancionActual());

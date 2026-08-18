@@ -1,13 +1,5 @@
 package estructuras;
 
-/**
- * Representa un nodo de un Árbol Binario de Búsqueda.
- *
- * Cada nodo almacena un valor y puede tener
- * un hijo izquierdo y un hijo derecho.
- *
- * @param <T> tipo de dato almacenado en el nodo
- */
 public class NodoArbol<T> {
 
     private T valor;

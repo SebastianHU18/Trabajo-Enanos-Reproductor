@@ -6,22 +6,10 @@ import modos.ModoOrdenLlegada;
 
 import java.util.List;
 
-/**
- * Prueba aislada (sin interfaz gráfica) de la parte de Sebastián:
- * Biblioteca + ColaSimple/ModoOrdenLlegada.
- *
- * Se ejecuta con un main() normal y corriente; todo se verifica leyendo
- * los prints en consola. Cubre el camino feliz de cada operación y
- * también los casos borde pedidos: cola vacía, canción que no existe al
- * buscar/eliminar/calificar, y calificación fuera de rango.
- */
 public class PruebaSebastian {
 
     public static void main(String[] args) {
 
-        // ---------------------------------------------------------------
-        // 0. Datos de ejemplo: 6 canciones
-        // ---------------------------------------------------------------
         Cancion c1 = new Cancion("Bohemian Rhapsody", "Queen", "A Night at the Opera", 355, "Rock", 1975);
         Cancion c2 = new Cancion("Blinding Lights", "The Weeknd", "After Hours", 200, "Synth-pop", 2020);
         Cancion c3 = new Cancion("Come As You Are", "Nirvana", "Nevermind", 219, "Grunge", 1991);
@@ -79,7 +67,7 @@ public class PruebaSebastian {
                 + " (esperado: false)");
 
         System.out.println("\n-- Eliminar --");
-        boolean eliminoOk = biblioteca.eliminarCancion(c6); // No Woman No Cry
+        boolean eliminoOk = biblioteca.eliminarCancion(c6);
         System.out.println("Eliminar c6 (No Woman No Cry) -> " + eliminoOk
                 + " | tamaño biblioteca ahora: " + biblioteca.tamano() + " (esperado: 5)");
 
@@ -89,18 +77,10 @@ public class PruebaSebastian {
 
         imprimirLista("Biblioteca final", biblioteca.listarTodas());
 
-        // ---------------------------------------------------------------
-        // PARTE 2: ModoOrdenLlegada (cola FIFO)
-        // ---------------------------------------------------------------
         System.out.println("\n=========================================================");
         System.out.println(" PARTE 2: PRUEBA DE ModoOrdenLlegada (ColaSimple FIFO)");
         System.out.println("=========================================================");
 
-        // Se usan canciones nuevas e independientes de la biblioteca de
-        // arriba, para dejar claro que el modo es una estructura separada
-        // (recordar: la decisión de arquitectura del equipo es que cada
-        // modo se reconstruye a partir de la biblioteca al seleccionarlo;
-        // acá se prueba el modo de forma aislada, como pide el enunciado).
         ModoOrdenLlegada modo = new ModoOrdenLlegada();
 
         System.out.println("\n-- Estado inicial --");
@@ -132,7 +112,7 @@ public class PruebaSebastian {
         System.out.println("Cantidad restante en cola: " + modo.cantidadCanciones() + " (esperado: 2)");
 
         System.out.println("\n-- Eliminar una canción que aún no se ha reproducido --");
-        boolean elimino = modo.eliminarCancion(o4); // "Cuarta en llegar"
+        boolean elimino = modo.eliminarCancion(o4);
         System.out.println("Eliminar 'Cuarta en llegar' -> " + elimino + " (esperado: true)");
         imprimirLista("Cola tras eliminar", modo.listarTodas());
 

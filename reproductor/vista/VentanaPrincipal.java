@@ -17,18 +17,8 @@ import javafx.stage.Stage;
 
 import java.io.File;
 
-/**
- * Ensambla la ventana completa: BarraLateral (sidebar) + VistaBiblioteca
- * (centro) + BarraReproduccion (barra inferior fija), aplica el tema
- * visual (CSS) y registra los atajos de teclado. Es la única clase que
- * conoce simultáneamente Biblioteca y ReproductorMusical — el resto de
- * vista/ solo conoce lo que necesita para su propia responsabilidad.
- */
 public class VentanaPrincipal {
 
-    // Rutas relativas a la carpeta de trabajo (TrabajoCompi), consistente
-    // con la ruta de persistencia (datos/biblioteca.dat) ya usada en el
-    // proyecto: se asume que la aplicación siempre se ejecuta desde ahí.
     private static final String RUTA_TEMA_OSCURO = "reproductor/estilos/tema-oscuro.css";
     private static final String RUTA_TEMA_CLARO = "reproductor/estilos/tema-claro.css";
     private static final String RUTA_FUENTE_REGULAR = "reproductor/fuentes/Inter-Regular.ttf";
@@ -80,7 +70,6 @@ public class VentanaPrincipal {
 
         configurarAtajosTeclado();
 
-        // Modo inicial: Orden de llegada, reflejado también en el sidebar.
         sidebar.marcarModoSeleccionado(TipoModo.ORDEN_LLEGADA);
         barraReproduccion.seleccionarModoInicial(TipoModo.ORDEN_LLEGADA);
 
@@ -95,9 +84,6 @@ public class VentanaPrincipal {
             Font.loadFont(new File(RUTA_FUENTE_REGULAR).toURI().toString(), 13);
             Font.loadFont(new File(RUTA_FUENTE_BOLD).toURI().toString(), 13);
         } catch (Exception ex) {
-            // Si la fuente no se pudo cargar (por ejemplo, se ejecutó desde
-            // otra carpeta de trabajo), la interfaz sigue funcionando con
-            // la fuente por defecto del sistema — no es un error fatal.
         }
     }
 
@@ -108,8 +94,6 @@ public class VentanaPrincipal {
     private void alCambiarEstadoReproduccion() {
         vistaBiblioteca.refrescarVisual();
     }
-
-    // ==================== CRUD ====================
 
     private void agregarCancion() {
         DialogoCancion dialogo = new DialogoCancion(stage, "Agregar canción", null, biblioteca);
@@ -157,16 +141,9 @@ public class VentanaPrincipal {
         alerta.showAndWait();
     }
 
-    // ==================== tema (bonificación: Modo oscuro) ====================
-
     private void alternarTema(boolean oscuro) {
-        // Cambiar la hoja de estilos completa reaplica el CSS a todo el
-        // árbol de nodos automáticamente — a diferencia de Swing, no hace
-        // falta recorrer y repintar cada componente a mano.
         escena.getStylesheets().setAll(rutaCss(oscuro ? RUTA_TEMA_OSCURO : RUTA_TEMA_CLARO));
     }
-
-    // ==================== atajos de teclado (bonificación) ====================
 
     private void configurarAtajosTeclado() {
         escena.getAccelerators().put(
@@ -186,7 +163,6 @@ public class VentanaPrincipal {
                 sidebar::alternarTemaDesdeAtajo);
     }
 
-    /** Libera recursos de audio y detiene temporizadores. Se llama al cerrar la ventana. */
     public void liberarRecursos() {
         barraReproduccion.liberarRecursos();
     }
